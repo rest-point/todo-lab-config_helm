@@ -1,0 +1,3 @@
+environment: dev
+image:
+  tag: "3b3528fff9f4493f59dc4181f10b428f260f103a"

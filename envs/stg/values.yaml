@@ -1,0 +1,4 @@
+environment: stg
+image:
+  repository: ghcr.io/rest-point/todo-gemini-agent-workflow
+  tag: "3b3528fff9f4493f59dc4181f10b428f260f103a"

@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: todo-hw5
+  namespace: argocd
+spec:
+  description: getting-started-todo-app-gemini-agent (HW5)
+  sourceRepos:
+    - https://github.com/rest-point/todo-lab-config_helm.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: todo-hw5-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service

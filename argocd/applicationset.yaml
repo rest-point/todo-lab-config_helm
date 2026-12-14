@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: todo-hw5-helm
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: dev
+            auto: true
+          - env: stg
+            auto: false
+          - env: prod
+            auto: false
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: 'todo-hw5-helm-{{ .env }}'
+      labels:
+        hw5-env: '{{ .env }}'
+    spec:
+      project: todo-hw5
+      source:
+        repoURL: https://github.com/rest-point/todo-lab-config_helm.git
+        targetRevision: main
+        path: charts/todo-app
+        helm:
+          releaseName: todo-app
+          valueFiles:
+            - '../../envs/{{ .env }}/values.yaml'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'todo-hw5-{{ .env }}'
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 2
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 1m
+  templatePatch: |
+    {{- if .auto }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: true
+    {{- end }}
